@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>KhaataVaani Pitch Deck - Scaler × Wispr Hackathon 2026</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      line-height: 1.6;
+      color: #1e293b;
+      max-width: 850px;
+      margin: 40px auto;
+      padding: 0 30px;
+    }
+    h1 { color: #059669; font-size: 32px; border-bottom: 3px solid #059669; padding-bottom: 10px; margin-bottom: 5px; }
+    .subtitle { color: #64748b; font-size: 18px; margin-bottom: 30px; }
+    h2 { color: #0f172a; font-size: 22px; margin-top: 30px; border-left: 5px solid #059669; padding-left: 12px; }
+    h3 { color: #334155; font-size: 17px; margin-top: 15px; }
+    p, li { font-size: 15px; color: #334155; }
+    ul { padding-left: 20px; margin-bottom: 15px; }
+    .metric-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 8px;
+      padding: 15px 20px;
+      margin: 15px 0;
+    }
+    .metric-box strong { color: #059669; font-size: 18px; }
+    .page-break { page-break-after: always; }
+    @media print {
+      body { margin: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>KhaataVaani (ಖಾತಾ ವಾಣಿ)</h1>
+  <div class="subtitle">Voice-First Multilingual Ledger for Bharat's Local Retailers · Round 2 Pitch Deck</div>
+
+  <section>
+    <h2>1. Problem and Solution</h2>
+    <h3>The Problem</h3>
+    <p>
+      In India, over 15 million neighborhood micro-retailers (Kiranas, vegetable stalls, milk booths, small merchants) survive on customer credit ("Udhaar"). However, recording credit during peak hours is severely broken:
+    </p>
+    <ul>
+      <li><strong>Physical Friction:</strong> During peak morning and evening rushes, a shopkeeper's hands are physically occupied holding weighing scales, packing groceries, and counting cash. Wiping hands to write in paper registers is slow and avoided.</li>
+      <li><strong>Digital Typing Friction:</strong> Existing bookkeeping apps (Khatabook, OkCredit) require unlocking the phone, searching contacts, typing numbers, and navigating English menus. Most Indian merchants cannot comfortably type in regional scripts like Kannada or Hindi on smartphone keyboards.</li>
+      <li><strong>Consequence:</strong> Shopkeepers postpone entries until closing time, resulting in <strong>10% to 15% of daily credit transactions being completely forgotten</strong>, leading to customer disputes and severe cash flow leakages.</li>
+    </ul>
+
+    <h3>The Solution: KhaataVaani</h3>
+    <p>
+      KhaataVaani is a zero-friction, hands-free voice accounting assistant built specifically for Bharat:
+    </p>
+    <ul>
+      <li><strong>Natural Spoken Input:</strong> The merchant taps a mic button (or speaks a wake command) and speaks naturally in their regional language (e.g., in Kannada: <em>"Ramesh avarge 2 packet haalu udhaara baredkolli"</em>).</li>
+      <li><strong>Intelligent Entity Extraction:</strong> The system automatically extracts customer name, items, amount, and transaction type (Udhaar vs Cash) in real time.</li>
+      <li><strong>Voice Confirmation Loop:</strong> The app speaks back an instant audio confirmation in the regional language (<em>"Ramesh avara khaatege ₹92 udhaara serisalaagide. Sari ideya?"</em>) to eliminate misheard entries.</li>
+      <li><strong>Zero-Friction WhatsApp Receipts:</strong> Automatically dispatches a formatted WhatsApp/SMS reminder to the customer, creating instant transparency.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>2. Who It Is For (Addressable Market)</h2>
+    <div class="metric-box">
+      <strong>Total Addressable Market (TAM):</strong> 15 Million+ Unorganized Retail Merchants in India<br>
+      <strong>Serviceable Available Market (SAM):</strong> 6.5 Million Smartphone-enabled Tier-2/3 & Rural Retailers<br>
+      <strong>End Beneficiaries:</strong> 100 Million+ everyday Indian consumers enjoying dispute-free ledger transparency
+    </div>
+    <p>
+      Our core users are independent micro-merchants who operate on razor-thin margins:
+    </p>
+    <ul>
+      <li><strong>Neighborhood Kirana Stores:</strong> Handling 100–300 daily customer interactions with frequent micro-credit balances.</li>
+      <li><strong>Fruit & Vegetable Cart Vendors:</strong> High volume, wet/dirty hands, zero ability to type while standing on busy streets.</li>
+      <li><strong>Local Chai Stalls & Bakeries:</strong> Fast transactions where speed is critical to avoid customer drop-offs.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>3. Third-Party Dependencies, Costs & Availability Risks</h2>
+    <h3>Core Technical Architecture</h3>
+    <ul>
+      <li><strong>Speech-to-Text (ASR):</strong> Built-in Web Speech API (Client-side native) with support for Indian ASR models like Bhashini (Govt of India) and Sarvam AI (Saaras).</li>
+      <li><strong>LLM Entity Extraction:</strong> Google Gemini 1.5 Flash (high speed, 99.9% uptime, micro-cent token economics) with built-in offline Regex/Rule-based grammar fallback.</li>
+      <li><strong>Audio Output (TTS):</strong> Native browser SpeechSynthesis with regional Indic voice packs.</li>
+    </ul>
+
+    <h3>Risk & Mitigation Strategy</h3>
+    <ul>
+      <li><strong>Risk 1: Cloud API Outage / Network Instability in Rural Areas</strong><br>
+          <em>Mitigation:</em> KhaataVaani is engineered with an <strong>Offline-First Rule Engine</strong>. If external AI APIs fail or network drops, our client-side grammar parser continues to extract numbers, items, and customer names locally.</li>
+      <li><strong>Risk 2: Heavy Ambient Market Noise</strong><br>
+          <em>Mitigation:</em> Web Audio dynamic thresholding suppresses background traffic and customer chatter. The mandatory audio confirmation ("Sari ideya?") ensures the vendor verifies before saving.</li>
+      <li><strong>Risk 3: Model API Costs</strong><br>
+          <em>Mitigation:</em> Using Gemini 1.5 Flash or local edge quantized models keeps operational costs under ₹0.02 per voice transaction, easily absorbed by affordable ₹99/month shopkeeper subscriptions.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>4. Launch Plan & Go-To-Market (GTM)</h2>
+    <ul>
+      <li><strong>Phase 1 - Hyperlocal Merchant Onboarding (Months 1–3):</strong> Direct field onboarding across Bengaluru APMC markets and retail clusters in Hubballi and Mysuru. Free 90-day tier to establish daily voice logging habits.</li>
+      <li><strong>Phase 2 - Viral WhatsApp Growth (Months 4–6):</strong> Every time a merchant logs a credit entry, the customer receives a clean WhatsApp voice note receipt with a "Powered by KhaataVaani" invite. Customers recommend it to other nearby merchants.</li>
+      <li><strong>Phase 3 - Monetization & Value-Added Services (Months 7–12):</strong> Premium voice analytics, automated UPI payment collection links, and institutional supplier micro-credit linkages at ₹149/month.</li>
+    </ul>
+  </section>
+
+</body>
+</html>
