@@ -1,5 +1,35 @@
 [
   {
+    "id": "tx-1795973518575",
+    "customer": "Suresh Gowda",
+    "items": "Payment settled for 5 kg Sona Masoori Rice, 1L Sunflower Oil",
+    "amount": 380,
+    "type": "paid",
+    "language": "Kannada",
+    "timestamp": "2026-11-29T17:31:58.575Z",
+    "status": "cleared"
+  },
+  {
+    "id": "tx-1795973506218",
+    "customer": "Anita",
+    "items": "150 kg Sugar",
+    "amount": 150,
+    "type": "credit",
+    "language": "English",
+    "timestamp": "2026-11-29T17:31:46.218Z",
+    "status": "pending"
+  },
+  {
+    "id": "tx-1795973463872",
+    "customer": "Suresh",
+    "items": "Grocery Supplies",
+    "amount": 200,
+    "type": "credit",
+    "language": "Hindi",
+    "timestamp": "2026-11-29T17:31:03.875Z",
+    "status": "pending"
+  },
+  {
     "id": "tx-1",
     "customer": "Ramesh Kumar",
     "items": "2 packets Nandini Milk, 1 kg Sugar",

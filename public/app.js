@@ -1,5 +1,5 @@
 // KhaataVaani - Advanced Client-Side Voice Engine & Ledger Logic
-// Supports 9 Indian Languages + Date/Time + Settle Debt + CSV Export
+// Supports 9 Indian Languages + Date/Time + Settle Debt + CSV Export + Auto-Mic Permission Helper
 
 let transactions = [];
 let currentParsedTx = null;
@@ -16,10 +16,24 @@ const priceBook = {
 };
 
 document.addEventListener('DOMContentLoaded', () => {
+  checkProtocol();
   setupSpeechRecognition();
   loadTransactions();
   setupEventListeners();
 });
+
+// Check if running via file:// or http://
+function checkProtocol() {
+  if (window.location.protocol === 'file:') {
+    const statusPill = document.getElementById('voiceEngineStatus');
+    statusPill.textContent = '⚠️ Opened as local file';
+    statusPill.style.background = '#fef2f2';
+    statusPill.style.color = '#dc2626';
+
+    const micLabel = document.getElementById('micLabel');
+    micLabel.innerHTML = `⚠️ <span style="color:#dc2626; font-weight:700;">Chrome requires http://localhost:3000 to enable mic! Run <code>node server.js</code> and open <a href="http://localhost:3000">http://localhost:3000</a>.</span>`;
+  }
+}
 
 // Setup Speech Recognition
 function setupSpeechRecognition() {
@@ -34,25 +48,52 @@ function setupSpeechRecognition() {
 
   recognition = new SpeechRecognition();
   recognition.continuous = false;
-  recognition.interimResults = false;
+  recognition.interimResults = true; // Show interim words as you speak!
   recognition.maxAlternatives = 1;
 
   recognition.onstart = () => {
     isListening = true;
     updateMicUI(true);
+    document.getElementById('transcriptText').textContent = 'Listening... Speak now into your mic!';
+  };
+
+  recognition.onspeechstart = () => {
+    document.getElementById('micLabel').textContent = 'Hearing speech... (ಮಾತು ಕೇಳಿಸುತ್ತಿದೆ...)';
   };
 
   recognition.onresult = (event) => {
-    const transcript = event.results[0][0].transcript;
-    document.getElementById('transcriptText').textContent = `"${transcript}"`;
-    processVoiceInput(transcript);
+    let interim = '';
+    let final = '';
+
+    for (let i = event.resultIndex; i < event.results.length; ++i) {
+      if (event.results[i].isFinal) {
+        final += event.results[i][0].transcript;
+      } else {
+        interim += event.results[i][0].transcript;
+      }
+    }
+
+    const currentText = final || interim;
+    document.getElementById('transcriptText').textContent = `"${currentText}"`;
+
+    if (final) {
+      processVoiceInput(final);
+    }
   };
 
   recognition.onerror = (event) => {
     console.error('Speech recognition error:', event.error);
     isListening = false;
     updateMicUI(false);
-    document.getElementById('micLabel').textContent = `Error: ${event.error} (Try demo samples below)`;
+    
+    if (event.error === 'not-allowed') {
+      alert('Microphone permission was denied. Please click the lock icon 🔒 next to the URL in your browser and set Microphone to "Allow", then refresh.');
+      document.getElementById('micLabel').innerHTML = `<span style="color:#dc2626;">⚠️ Microphone permission blocked. Click the lock 🔒 icon in address bar to Allow.</span>`;
+    } else if (event.error === 'no-speech') {
+      document.getElementById('micLabel').textContent = 'No speech detected. Click mic and try speaking closer to the mic.';
+    } else {
+      document.getElementById('micLabel').textContent = `Error: ${event.error}. (Try quick demo buttons below)`;
+    }
   };
 
   recognition.onend = () => {
@@ -77,9 +118,19 @@ function updateMicUI(listening) {
   }
 }
 
-function toggleMic() {
+// Request permission and toggle mic
+async function toggleMic() {
+  // If browser supports getUserMedia, explicitly ask for permission first
+  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    try {
+      await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (err) {
+      console.warn('Microphone permission prompt result:', err);
+    }
+  }
+
   if (!recognition) {
-    alert('Voice input works in Chrome/Edge browsers. You can also click the quick demo buttons below to test instantly!');
+    alert('Voice input works in Chrome/Edge browsers on http://localhost:3000. You can also click the quick demo buttons below to test instantly!');
     return;
   }
 
@@ -89,7 +140,13 @@ function toggleMic() {
   if (isListening) {
     recognition.stop();
   } else {
-    recognition.start();
+    try {
+      recognition.start();
+    } catch (e) {
+      console.warn('Recognition start issue, restarting...', e);
+      recognition.stop();
+      setTimeout(() => recognition.start(), 200);
+    }
   }
 }
 
@@ -117,9 +174,7 @@ function parseIndicSpeech(text, lang) {
   }
 
   // 3. Extract Customer Name
-  // Kannada: "Ramesh avarge", "Ramesh ge"
   const knCustomerMatch = text.match(/([a-zA-Z\s]+?)\s*(?:avarge|ge|avara|ke|ko|ki)/i);
-  // English: "for Anita", "to Ramesh"
   const enCustomerMatch = text.match(/(?:for|to)\s+([a-zA-Z\s]+?)(?:\s+for|\s+credit|\s+udhaar|$)/i);
 
   if (knCustomerMatch && knCustomerMatch[1].trim()) {
@@ -347,7 +402,6 @@ function renderTable() {
   }).join('');
 }
 
-// Render Customer Balance Cards (Who owes how much)
 function renderCustomerBalanceCards() {
   const grid = document.getElementById('customerBalancesGrid');
   const balances = {};
@@ -386,7 +440,6 @@ function renderCustomerBalanceCards() {
   }).join('');
 }
 
-// Mark Debt as Settled / Paid
 async function settleDebt(id) {
   const tx = transactions.find(t => t.id === id);
   if (!tx) return;
@@ -447,7 +500,6 @@ async function deleteTransaction(id) {
   }
 }
 
-// Export CSV
 function exportLedgerToCsv() {
   if (transactions.length === 0) {
     alert('No transactions to export.');
