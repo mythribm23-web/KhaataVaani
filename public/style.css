@@ -105,11 +105,11 @@ body {
 .lang-selector select {
   padding: 8px 14px;
   border-radius: 8px;
-  border: 1px solid var(--gray-200);
+  border: 1px solid var(--gray-300);
   background: var(--white);
   font-family: inherit;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--dark);
   cursor: pointer;
   outline: none;
@@ -253,7 +253,7 @@ body {
 }
 
 .mic-stage {
-  margin: 30px 0 20px;
+  margin: 25px 0 15px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -336,8 +336,8 @@ body {
 .transcript-box {
   background: var(--gray-100);
   border-radius: 12px;
-  padding: 18px;
-  max-width: 650px;
+  padding: 16px 20px;
+  max-width: 680px;
   margin: 15px auto 20px;
   text-align: left;
   border: 1px dashed var(--gray-300);
@@ -454,6 +454,11 @@ body {
   border-radius: 12px;
 }
 
+.badge-green {
+  background: #dcfce7 !important;
+  color: var(--primary) !important;
+}
+
 .parsed-body {
   display: flex;
   flex-direction: column;
@@ -528,6 +533,56 @@ body {
   text-align: center;
 }
 
+/* Customer Balances Section */
+.customer-cards-section {
+  background: var(--white);
+  padding: 24px;
+  border-radius: var(--radius);
+  border: 1px solid var(--gray-200);
+  box-shadow: var(--shadow);
+}
+
+.section-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.section-title-row h3 {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--dark);
+}
+
+.customer-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.customer-balance-card {
+  background: var(--gray-100);
+  border-radius: 10px;
+  padding: 14px 18px;
+  border-left: 4px solid var(--primary);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.cust-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--dark);
+}
+
+.cust-amt {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--danger);
+}
+
 /* Ledger Section */
 .ledger-section {
   background: var(--white);
@@ -562,6 +617,24 @@ body {
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
+}
+
+.btn-secondary {
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--gray-300);
+  background: var(--white);
+  color: var(--gray-800);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-secondary:hover {
+  background: var(--gray-100);
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
 .search-box {
@@ -616,7 +689,7 @@ body {
 }
 
 .ledger-table th {
-  padding: 12px 16px;
+  padding: 12px 14px;
   background: var(--gray-100);
   font-weight: 700;
   color: var(--gray-600);
@@ -626,7 +699,7 @@ body {
 }
 
 .ledger-table td {
-  padding: 14px 16px;
+  padding: 14px 14px;
   border-bottom: 1px solid var(--gray-200);
   color: var(--dark);
   vertical-align: middle;
@@ -634,6 +707,22 @@ body {
 
 .ledger-table tr:hover {
   background: #f8fafc;
+}
+
+.datetime-cell {
+  display: flex;
+  flex-direction: column;
+}
+
+.datetime-date {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--dark);
+}
+
+.datetime-time {
+  font-size: 11px;
+  color: var(--gray-400);
 }
 
 .tag-credit {
@@ -656,6 +745,23 @@ body {
   color: var(--primary);
 }
 
+.settle-btn {
+  background: var(--primary-light);
+  color: var(--primary);
+  border: 1px solid #a7f3d0;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.settle-btn:hover {
+  background: var(--primary);
+  color: var(--white);
+}
+
 .wa-btn {
   background: #25D366;
   color: var(--white);
@@ -668,6 +774,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  text-decoration: none;
   transition: opacity 0.2s;
 }
 

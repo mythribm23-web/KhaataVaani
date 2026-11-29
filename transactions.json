@@ -1,0 +1,32 @@
+[
+  {
+    "id": "tx-1",
+    "customer": "Ramesh Kumar",
+    "items": "2 packets Nandini Milk, 1 kg Sugar",
+    "amount": 92,
+    "type": "credit",
+    "language": "Kannada",
+    "timestamp": "2026-11-29T15:15:42.429Z",
+    "status": "pending"
+  },
+  {
+    "id": "tx-2",
+    "customer": "Suresh Gowda",
+    "items": "5 kg Sona Masoori Rice, 1L Sunflower Oil",
+    "amount": 380,
+    "type": "credit",
+    "language": "Kannada",
+    "timestamp": "2026-11-29T12:15:42.430Z",
+    "status": "pending"
+  },
+  {
+    "id": "tx-3",
+    "customer": "Priya Sharma",
+    "items": "Atta 5kg, Tur Dal 1kg",
+    "amount": 340,
+    "type": "paid",
+    "language": "Hindi",
+    "timestamp": "2026-11-29T09:15:42.430Z",
+    "status": "cleared"
+  }
+]

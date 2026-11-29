@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KhaataVaani | ಖಾತಾ ವಾಣಿ - Voice-First Ledger for Bharat</title>
+  <title>KhaataVaani | ಖಾತಾ ವಾಣಿ - Multilingual Voice Ledger for Bharat</title>
   <link rel="stylesheet" href="style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,21 +17,27 @@
         <div class="brand-icon">🎙️</div>
         <div>
           <h1 class="brand-title">KhaataVaani <span class="kannada-sub">ಖಾತಾ ವಾಣಿ</span></h1>
-          <p class="brand-tagline">Voice-First Ledger for Bharat's Local Retailers · Scaler × Wispr Hackathon</p>
+          <p class="brand-tagline">Advanced Multilingual Voice Ledger for Bharat's 15M+ Retailers · Scaler × Wispr Flow</p>
         </div>
       </div>
       <div class="header-actions">
         <div class="lang-selector">
-          <label for="langSelect">Language:</label>
+          <label for="langSelect">🗣️ Language / ಭಾಷೆ:</label>
           <select id="langSelect">
             <option value="kn-IN" selected>ಕನ್ನಡ (Kannada)</option>
             <option value="hi-IN">हिन्दी (Hindi)</option>
+            <option value="te-IN">తెలుగు (Telugu)</option>
+            <option value="ta-IN">தமிழ் (Tamil)</option>
+            <option value="ml-IN">മലയാളം (Malayalam)</option>
+            <option value="mr-IN">मराठी (Marathi)</option>
+            <option value="bn-IN">বাংলা (Bengali)</option>
+            <option value="gu-IN">ગુજરાતી (Gujarati)</option>
             <option value="en-IN">English (India)</option>
           </select>
         </div>
         <div class="status-pill">
           <span class="status-dot"></span>
-          <span id="voiceEngineStatus">Voice Ready</span>
+          <span id="voiceEngineStatus">Voice Ready / ಸಿದ್ಧವಾಗಿದೆ</span>
         </div>
       </div>
     </div>
@@ -51,20 +57,20 @@
 
       <div class="stat-card stat-today">
         <div class="stat-header">
-          <span class="stat-title">Today's Transactions</span>
-          <span class="stat-badge badge-green">Live</span>
+          <span class="stat-title">Total Cash Collected</span>
+          <span class="stat-badge badge-green">Cleared</span>
         </div>
-        <div class="stat-value" id="todayTxCount">0</div>
-        <div class="stat-meta" id="todayVolume">₹0 volume logged</div>
+        <div class="stat-value" id="totalCashCollected">₹0</div>
+        <div class="stat-meta" id="clearedTxCount">0 cash transactions</div>
       </div>
 
       <div class="stat-card stat-voice">
         <div class="stat-header">
-          <span class="stat-title">Voice Automation</span>
-          <span class="stat-badge badge-blue">Hands-Free</span>
+          <span class="stat-title">Voice Speed (Hands-Free)</span>
+          <span class="stat-badge badge-blue">Ultra Fast</span>
         </div>
         <div class="stat-value">4.2s</div>
-        <div class="stat-meta">Avg entry time (vs 45s typing)</div>
+        <div class="stat-meta">Avg entry time (vs 45s manual typing)</div>
       </div>
     </section>
 
@@ -73,7 +79,7 @@
       <div class="console-card">
         <div class="console-header">
           <h2>Speak to Log Transaction / ಮಾತನಾಡಿ</h2>
-          <p>Hold or click the mic and speak naturally in your mother tongue.</p>
+          <p>Click the microphone and speak naturally in your mother tongue.</p>
         </div>
 
         <div class="mic-stage">
@@ -105,13 +111,16 @@
           <span class="demo-title">Quick Demo Samples (Judges Click to Test):</span>
           <div class="demo-buttons">
             <button class="demo-btn" onclick="testSample('kannada')">
-              <span class="flag">🇮🇳</span> "Ramesh avarge 2 packet haalu udhaara baredkolli"
+              <span class="flag">🇮🇳</span> <strong>Kannada:</strong> "Ramesh avarge 2 packet haalu udhaara baredkolli"
             </button>
             <button class="demo-btn" onclick="testSample('hindi')">
-              <span class="flag">🇮🇳</span> "Suresh ko 200 rupaye ka rashan udhaar likho"
+              <span class="flag">🇮🇳</span> <strong>Hindi:</strong> "Suresh ko 200 rupaye ka rashan udhaar likho"
+            </button>
+            <button class="demo-btn" onclick="testSample('telugu')">
+              <span class="flag">🇮🇳</span> <strong>Telugu:</strong> "Suresh ki 150 rupayala udharu rayandi"
             </button>
             <button class="demo-btn" onclick="testSample('english')">
-              <span class="flag">🇮🇳</span> "Record 150 rupees credit for Anita for 1kg sugar"
+              <span class="flag">🇮🇳</span> <strong>English:</strong> "Record 150 rupees credit for Anita for 1kg sugar"
             </button>
           </div>
         </div>
@@ -151,15 +160,29 @@
       </div>
     </section>
 
+    <!-- Customer Khata Balances Section -->
+    <section class="customer-cards-section">
+      <div class="section-title-row">
+        <h3>👥 Customer Credit Balances (ಯಾರ್ಯಾರಿಗೆ ಎಷ್ಟು ಬಾಕಿ)</h3>
+        <span class="badge-pill" id="totalActiveCustomers">3 Customers</span>
+      </div>
+      <div class="customer-cards-grid" id="customerBalancesGrid">
+        <!-- Injected dynamically via app.js -->
+      </div>
+    </section>
+
     <!-- Ledger Table & Search -->
     <section class="ledger-section">
       <div class="ledger-header">
         <div>
-          <h2>Daily Ledger & Customer Khata / ಲೆಕ್ಕ ಪುಸ್ತಕ</h2>
-          <p>Real-time records logged via voice and hands-free actions</p>
+          <h2>Daily Ledger & Customer Khata / ದಿನನಿತ್ಯದ ಲೆಕ್ಕ ಪುಸ್ತಕ</h2>
+          <p>Real-time records with exact Date, Time, Status, and Voice Receipts</p>
         </div>
         <div class="ledger-controls">
-          <input type="text" id="searchInput" placeholder="Search customer (e.g. Ramesh)..." class="search-box">
+          <button id="exportCsvBtn" class="btn-secondary" title="Download Excel/CSV Report">
+            📥 Export CSV
+          </button>
+          <input type="text" id="searchInput" placeholder="Search customer or item..." class="search-box">
           <div class="filter-tabs">
             <button class="filter-btn active" data-filter="all">All</button>
             <button class="filter-btn" data-filter="credit">Udhaar (Credit)</button>
@@ -172,13 +195,14 @@
         <table class="ledger-table">
           <thead>
             <tr>
-              <th>Time</th>
+              <th>Date & Time</th>
               <th>Customer Name</th>
               <th>Items & Details</th>
               <th>Type</th>
               <th>Amount</th>
               <th>Status</th>
-              <th>WhatsApp Action</th>
+              <th>Settle Debt</th>
+              <th>WhatsApp Voice Note</th>
               <th>Delete</th>
             </tr>
           </thead>

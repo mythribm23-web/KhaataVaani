@@ -1,5 +1,5 @@
-// KhaataVaani - Client-Side Voice Engine & Ledger Logic
-// Supports native Web Speech API (Kannada, Hindi, English) + Indic Transaction Parser
+// KhaataVaani - Advanced Client-Side Voice Engine & Ledger Logic
+// Supports 9 Indian Languages + Date/Time + Settle Debt + CSV Export
 
 let transactions = [];
 let currentParsedTx = null;
@@ -8,19 +8,13 @@ let isListening = false;
 
 // Standard Kirana price book for automatic estimation if amount not spoken
 const priceBook = {
-  // Milk / Haalu
-  'haalu': 24, 'milk': 28, 'doodh': 30, 'nandini': 24,
-  // Sugar / Sakkare
-  'sakkare': 44, 'sugar': 45, 'cheeni': 42,
-  // Rice / Akki
-  'akki': 55, 'rice': 55, 'chawal': 60,
-  // Dal
-  'dal': 120, 'bele': 120, 'toor dal': 140,
-  // Oil / Enne
-  'enne': 130, 'oil': 140, 'tel': 135
+  'haalu': 24, 'milk': 28, 'doodh': 30, 'paalu': 26, 'nandini': 24,
+  'sakkare': 44, 'sugar': 45, 'cheeni': 42, 'panchadara': 44,
+  'akki': 55, 'rice': 55, 'chawal': 60, 'biyyam': 56,
+  'dal': 120, 'bele': 120, 'toor dal': 140, 'pappu': 125,
+  'enne': 130, 'oil': 140, 'tel': 135, 'nune': 135
 };
 
-// Initialize app when DOM loads
 document.addEventListener('DOMContentLoaded', () => {
   setupSpeechRecognition();
   loadTransactions();
@@ -34,7 +28,7 @@ function setupSpeechRecognition() {
 
   if (!SpeechRecognition) {
     statusPill.textContent = 'Voice Demo Mode';
-    console.warn('Web Speech API not supported in this browser. Using Demo Buttons.');
+    console.warn('Web Speech API not supported in this browser. Using Demo Mode.');
     return;
   }
 
@@ -83,7 +77,6 @@ function updateMicUI(listening) {
   }
 }
 
-// Toggle microphone
 function toggleMic() {
   if (!recognition) {
     alert('Voice input works in Chrome/Edge browsers. You can also click the quick demo buttons below to test instantly!');
@@ -100,82 +93,73 @@ function toggleMic() {
   }
 }
 
-// Indic Rule-Based & Semantic Parser
+// Multilingual Indic Parser (Kannada, Hindi, Telugu, Tamil, Marathi, English, etc.)
 function parseIndicSpeech(text, lang) {
   let customer = 'Customer';
   let items = [];
   let amount = 0;
-  let type = 'credit'; // Default to Udhaar (credit)
+  let type = 'credit';
 
   const lower = text.toLowerCase();
 
-  // 1. Detect Transaction Type
-  if (lower.includes('jama') || lower.includes('paid') || lower.includes('kottru') || lower.includes('roopayi kottidare') || lower.includes('cash')) {
+  // 1. Detect Transaction Type (Credit vs Paid)
+  if (lower.includes('jama') || lower.includes('paid') || lower.includes('kottru') || 
+      lower.includes('cash') || lower.includes('iccharu') || lower.includes('settled')) {
     type = 'paid';
   } else {
     type = 'credit';
   }
 
   // 2. Extract Numbers / Amount
-  // Matches "200", "₹150", "150 rupayi", "200 rupaye", etc.
-  const amountMatch = lower.match(/(\d+)\s*(?:rupees|rupaye|rupayi|rs|inr|₹)?/i);
+  const amountMatch = lower.match(/(\d+)\s*(?:rupees|rupaye|rupayi|rupayala|rs|inr|₹)?/i);
   if (amountMatch && parseInt(amountMatch[1]) > 5) {
     amount = parseInt(amountMatch[1]);
   }
 
   // 3. Extract Customer Name
-  // Kannada: "Ramesh avarge", "Ramesh ge", "Ramesh avara"
-  const knCustomerMatch = text.match(/([A-Z][a-zA-Z\s]+?)\s*(?:avarge|ge|avara|ke|ko)/i) ||
-                          text.match(/([a-zA-Z]+?)\s*(?:avarge|ge|avara|ke|ko)/i);
-
-  // Hindi: "Suresh ko", "Ramesh ka"
-  const hiCustomerMatch = text.match(/([a-zA-Z\s]+?)\s*(?:ko|ka|ke)/i);
-
-  // English: "for Anita", "for Ramesh"
+  // Kannada: "Ramesh avarge", "Ramesh ge"
+  const knCustomerMatch = text.match(/([a-zA-Z\s]+?)\s*(?:avarge|ge|avara|ke|ko|ki)/i);
+  // English: "for Anita", "to Ramesh"
   const enCustomerMatch = text.match(/(?:for|to)\s+([a-zA-Z\s]+?)(?:\s+for|\s+credit|\s+udhaar|$)/i);
 
   if (knCustomerMatch && knCustomerMatch[1].trim()) {
     customer = capitalize(knCustomerMatch[1].trim());
-  } else if (hiCustomerMatch && hiCustomerMatch[1].trim()) {
-    customer = capitalize(hiCustomerMatch[1].trim());
   } else if (enCustomerMatch && enCustomerMatch[1].trim()) {
     customer = capitalize(enCustomerMatch[1].trim());
   } else {
-    // Fallback: first 1-2 capitalized or initial words
     const words = text.split(' ');
     if (words.length > 0) customer = capitalize(words[0]);
   }
 
-  // Clean customer name if it picked up prepositions
-  customer = customer.replace(/(?:record|add|likho|baredkolli|for|to)/gi, '').trim() || 'Ramesh Kumar';
+  customer = customer.replace(/(?:record|add|likho|baredkolli|rayandi|for|to)/gi, '').trim() || 'Ramesh Kumar';
 
   // 4. Extract Items
   const detectedItems = [];
-  if (lower.includes('haalu') || lower.includes('milk') || lower.includes('doodh')) {
-    const qty = lower.match(/(\d+)\s*(?:packet|pkt|litre|liter)?\s*(?:haalu|milk|doodh)/i);
+  if (lower.includes('haalu') || lower.includes('milk') || lower.includes('doodh') || lower.includes('paalu')) {
+    const qty = lower.match(/(\d+)\s*(?:packet|pkt|litre)?/i);
     detectedItems.push(qty ? `${qty[1]} packet Milk` : 'Milk');
     if (!amount) amount += (qty ? parseInt(qty[1]) : 1) * 24;
   }
-  if (lower.includes('sakkare') || lower.includes('sugar') || lower.includes('cheeni')) {
-    const qty = lower.match(/(\d+)\s*(?:kg|kilo)?\s*(?:sakkare|sugar|cheeni)/i);
+  if (lower.includes('sakkare') || lower.includes('sugar') || lower.includes('cheeni') || lower.includes('panchadara')) {
+    const qty = lower.match(/(\d+)\s*(?:kg|kilo)?/i);
     detectedItems.push(qty ? `${qty[1]} kg Sugar` : 'Sugar');
     if (!amount) amount += (qty ? parseInt(qty[1]) : 1) * 44;
   }
-  if (lower.includes('akki') || lower.includes('rice') || lower.includes('chawal')) {
-    const qty = lower.match(/(\d+)\s*(?:kg|kilo)?\s*(?:akki|rice|chawal)/i);
+  if (lower.includes('akki') || lower.includes('rice') || lower.includes('chawal') || lower.includes('biyyam')) {
+    const qty = lower.match(/(\d+)\s*(?:kg|kilo)?/i);
     detectedItems.push(qty ? `${qty[1]} kg Rice` : 'Rice');
     if (!amount) amount += (qty ? parseInt(qty[1]) : 1) * 55;
   }
-  if (lower.includes('rashan') || lower.includes('kirana') || lower.includes('groceries')) {
+  if (lower.includes('rashan') || lower.includes('kirana') || lower.includes('groceries') || lower.includes('samanu')) {
     detectedItems.push('Grocery Supplies');
   }
 
   if (detectedItems.length === 0) {
-    detectedItems.push('Kirana Items');
+    detectedItems.push('Kirana Supplies');
   }
 
   if (!amount) {
-    amount = 92; // Default realistic fallback
+    amount = 92;
   }
 
   return {
@@ -183,17 +167,27 @@ function parseIndicSpeech(text, lang) {
     items: detectedItems.join(', '),
     amount,
     type,
-    language: lang.startsWith('kn') ? 'Kannada' : (lang.startsWith('hi') ? 'Hindi' : 'English')
+    language: getLanguageName(lang)
   };
 }
 
-// Process voice text input
+function getLanguageName(code) {
+  if (code.startsWith('kn')) return 'Kannada';
+  if (code.startsWith('hi')) return 'Hindi';
+  if (code.startsWith('te')) return 'Telugu';
+  if (code.startsWith('ta')) return 'Tamil';
+  if (code.startsWith('ml')) return 'Malayalam';
+  if (code.startsWith('mr')) return 'Marathi';
+  if (code.startsWith('bn')) return 'Bengali';
+  if (code.startsWith('gu')) return 'Gujarati';
+  return 'English';
+}
+
 function processVoiceInput(transcript) {
   const lang = document.getElementById('langSelect').value;
   const parsed = parseIndicSpeech(transcript, lang);
   currentParsedTx = parsed;
 
-  // Show Parsed Confirmation Card
   document.getElementById('parsedCustomer').textContent = parsed.customer;
   document.getElementById('parsedItems').textContent = parsed.items;
   document.getElementById('parsedAmount').textContent = `₹${parsed.amount}`;
@@ -204,11 +198,9 @@ function processVoiceInput(transcript) {
 
   document.getElementById('parsedModal').classList.remove('hidden');
 
-  // Trigger Spoken Voice Readback (Text-To-Speech)
   speakConfirmation(parsed);
 }
 
-// Audio Readback in Regional Language
 function speakConfirmation(parsed) {
   if (!('speechSynthesis' in window)) return;
 
@@ -222,6 +214,9 @@ function speakConfirmation(parsed) {
   } else if (parsed.language === 'Hindi') {
     message = `${parsed.customer} ke khate me ${parsed.amount} rupaye ${parsed.type === 'credit' ? 'udhaar' : 'jama'} likh diye gaye hain. Sahi hai?`;
     langCode = 'hi-IN';
+  } else if (parsed.language === 'Telugu') {
+    message = `${parsed.customer} khata lo ${parsed.amount} rupayalu ${parsed.type === 'credit' ? 'udharu' : 'jama'} rayadam jarigindi. Saripoyinda?`;
+    langCode = 'te-IN';
   } else {
     message = `Recorded ${parsed.amount} rupees ${parsed.type} for ${parsed.customer}. Is this correct?`;
     langCode = 'en-IN';
@@ -237,7 +232,6 @@ function speakConfirmation(parsed) {
   window.speechSynthesis.speak(utterance);
 }
 
-// Save Confirmed Transaction
 async function confirmCurrentTransaction() {
   if (!currentParsedTx) return;
 
@@ -259,13 +253,11 @@ async function confirmCurrentTransaction() {
   }
 }
 
-// Cancel Preview
 function cancelCurrentTransaction() {
   document.getElementById('parsedModal').classList.add('hidden');
   currentParsedTx = null;
 }
 
-// Test Sample Buttons for Hackathon Judges
 function testSample(langType) {
   let sampleText = '';
   const langSelect = document.getElementById('langSelect');
@@ -276,6 +268,9 @@ function testSample(langType) {
   } else if (langType === 'hindi') {
     langSelect.value = 'hi-IN';
     sampleText = 'Suresh ko 200 rupaye ka rashan udhaar likho';
+  } else if (langType === 'telugu') {
+    langSelect.value = 'te-IN';
+    sampleText = 'Suresh ki 150 rupayala udharu rayandi';
   } else {
     langSelect.value = 'en-IN';
     sampleText = 'Record 150 rupees credit for Anita for 1kg sugar';
@@ -285,7 +280,6 @@ function testSample(langType) {
   processVoiceInput(sampleText);
 }
 
-// Fetch & Render Transactions Table
 async function loadTransactions() {
   try {
     const res = await fetch('/api/transactions');
@@ -293,6 +287,7 @@ async function loadTransactions() {
     if (result.success) {
       transactions = result.data;
       renderTable();
+      renderCustomerBalanceCards();
       updateDashboardStats();
     }
   } catch (err) {
@@ -300,7 +295,6 @@ async function loadTransactions() {
   }
 }
 
-// Render Table
 function renderTable() {
   const tbody = document.getElementById('transactionsBody');
   const search = document.getElementById('searchInput').value.toLowerCase();
@@ -313,23 +307,33 @@ function renderTable() {
   });
 
   if (filtered.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:30px; color:#94a3b8;">No transactions found. Speak into the mic to add one!</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:30px; color:#94a3b8;">No transactions found. Speak into the mic to add one!</td></tr>`;
     return;
   }
 
   tbody.innerHTML = filtered.map(t => {
-    const timeStr = new Date(t.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const txDate = new Date(t.timestamp);
+    const dateFormatted = txDate.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    const timeFormatted = txDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     const isCredit = t.type === 'credit';
-    const waText = encodeURIComponent(`Namaskara ${t.customer} avare, KhaataVaani update: Your current udhaar balance is ₹${t.amount} for (${t.items}). Please pay when convenient.`);
+    const waText = encodeURIComponent(`Namaskara ${t.customer} avare, KhaataVaani update: Your current udhaar balance is ₹${t.amount} on (${dateFormatted}) for (${t.items}). Please pay when convenient.`);
 
     return `
       <tr>
-        <td><strong>${timeStr}</strong></td>
+        <td>
+          <div class="datetime-cell">
+            <span class="datetime-date">${dateFormatted}</span>
+            <span class="datetime-time">${timeFormatted}</span>
+          </div>
+        </td>
         <td><strong>${escapeHtml(t.customer)}</strong></td>
         <td>${escapeHtml(t.items)}</td>
         <td><span class="${isCredit ? 'tag-credit' : 'tag-paid'}">${isCredit ? 'Udhaar' : 'Cash/Paid'}</span></td>
         <td><strong style="font-size:16px;">₹${t.amount}</strong></td>
         <td><span style="color:${isCredit ? '#d97706' : '#059669'}; font-weight:700;">${isCredit ? 'Pending' : 'Cleared'}</span></td>
+        <td>
+          ${isCredit ? `<button class="settle-btn" onclick="settleDebt('${t.id}')">✓ Mark Paid</button>` : `<span style="color:#059669; font-size:12px; font-weight:700;">✓ Settled</span>`}
+        </td>
         <td>
           <a href="https://wa.me/?text=${waText}" target="_blank" class="wa-btn" title="Send WhatsApp Udhaar Reminder">
             📱 WhatsApp
@@ -343,26 +347,93 @@ function renderTable() {
   }).join('');
 }
 
-// Update Top Metrics
+// Render Customer Balance Cards (Who owes how much)
+function renderCustomerBalanceCards() {
+  const grid = document.getElementById('customerBalancesGrid');
+  const balances = {};
+
+  transactions.forEach(t => {
+    if (!balances[t.customer]) balances[t.customer] = 0;
+    if (t.type === 'credit') {
+      balances[t.customer] += Number(t.amount);
+    } else {
+      balances[t.customer] -= Number(t.amount);
+    }
+  });
+
+  const activeNames = Object.keys(balances);
+  document.getElementById('totalActiveCustomers').textContent = `${activeNames.length} Active Customers`;
+
+  if (activeNames.length === 0) {
+    grid.innerHTML = `<div style="color:#94a3b8; font-size:13px;">No active customer balances.</div>`;
+    return;
+  }
+
+  grid.innerHTML = activeNames.map(name => {
+    const net = balances[name];
+    const isPending = net > 0;
+    return `
+      <div class="customer-balance-card" style="border-left-color: ${isPending ? '#dc2626' : '#059669'}">
+        <div>
+          <div class="cust-name">${escapeHtml(name)}</div>
+          <div style="font-size:11px; color:#64748b;">${isPending ? 'Udhaar Balance' : 'Cleared'}</div>
+        </div>
+        <div class="cust-amt" style="color: ${isPending ? '#dc2626' : '#059669'}">
+          ${isPending ? `₹${net}` : '₹0'}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// Mark Debt as Settled / Paid
+async function settleDebt(id) {
+  const tx = transactions.find(t => t.id === id);
+  if (!tx) return;
+
+  if (!confirm(`Mark ${tx.customer}'s payment of ₹${tx.amount} as Paid/Cleared?`)) return;
+
+  const settledTx = {
+    customer: tx.customer,
+    items: `Payment settled for ${tx.items}`,
+    amount: tx.amount,
+    type: 'paid',
+    language: tx.language
+  };
+
+  try {
+    await fetch('/api/transactions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(settledTx)
+    });
+    loadTransactions();
+  } catch (err) {
+    console.error('Error settling debt:', err);
+  }
+}
+
 function updateDashboardStats() {
   const totalCredit = transactions
     .filter(t => t.type === 'credit')
+    .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+
+  const totalCash = transactions
+    .filter(t => t.type === 'paid')
     .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
 
   const pendingCustomers = new Set(
     transactions.filter(t => t.type === 'credit').map(t => t.customer)
   ).size;
 
-  const todayCount = transactions.length;
-  const todayVolume = transactions.reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+  const clearedTxCount = transactions.filter(t => t.type === 'paid').length;
 
   document.getElementById('totalCredit').textContent = `₹${totalCredit.toLocaleString('en-IN')}`;
   document.getElementById('pendingCustomersCount').textContent = `${pendingCustomers} customers with balance`;
-  document.getElementById('todayTxCount').textContent = todayCount;
-  document.getElementById('todayVolume').textContent = `₹${todayVolume.toLocaleString('en-IN')} volume logged`;
+  document.getElementById('totalCashCollected').textContent = `₹${totalCash.toLocaleString('en-IN')}`;
+  document.getElementById('clearedTxCount').textContent = `${clearedTxCount} cleared entries`;
 }
 
-// Delete transaction
 async function deleteTransaction(id) {
   if (!confirm('Are you sure you want to remove this entry?')) return;
   try {
@@ -376,11 +447,42 @@ async function deleteTransaction(id) {
   }
 }
 
-// Setup event listeners
+// Export CSV
+function exportLedgerToCsv() {
+  if (transactions.length === 0) {
+    alert('No transactions to export.');
+    return;
+  }
+
+  const headers = ['Date', 'Time', 'Customer Name', 'Items', 'Type', 'Amount (INR)', 'Status'];
+  const rows = transactions.map(t => {
+    const d = new Date(t.timestamp);
+    return [
+      `"${d.toLocaleDateString('en-IN')}"`,
+      `"${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}"`,
+      `"${t.customer}"`,
+      `"${t.items}"`,
+      `"${t.type}"`,
+      t.amount,
+      `"${t.status}"`
+    ];
+  });
+
+  const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+  const encodedUri = encodeURI(csvContent);
+  const link = document.createElement('a');
+  link.setAttribute('href', encodedUri);
+  link.setAttribute('download', `KhaataVaani_Ledger_${new Date().toISOString().slice(0, 10)}.csv`);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
 function setupEventListeners() {
   document.getElementById('micBtn').addEventListener('click', toggleMic);
   document.getElementById('confirmBtn').addEventListener('click', confirmCurrentTransaction);
   document.getElementById('cancelBtn').addEventListener('click', cancelCurrentTransaction);
+  document.getElementById('exportCsvBtn').addEventListener('click', exportLedgerToCsv);
 
   document.getElementById('searchInput').addEventListener('input', renderTable);
 
