@@ -887,6 +887,10 @@ async function startScreenRecording() {
 
   } catch (err) {
     console.error('Screen recording error:', err);
-    alert('Tip: You can also press Windows Key + Alt + R on your keyboard anytime to record, then click "Play 60s Demo"!');
+    isDemoRunning = false;
+    if (btn) {
+      btn.innerHTML = '⏺️ Record Demo Video';
+      btn.classList.remove('recording');
+    }
   }
 }
