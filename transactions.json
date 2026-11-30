@@ -1,62 +1,72 @@
 [
   {
-    "id": "tx-1795973518575",
-    "customer": "Suresh Gowda",
-    "items": "Payment settled for 5 kg Sona Masoori Rice, 1L Sunflower Oil",
-    "amount": 380,
-    "type": "paid",
-    "language": "Kannada",
-    "timestamp": "2026-11-29T17:31:58.575Z",
-    "status": "cleared"
-  },
-  {
-    "id": "tx-1795973506218",
-    "customer": "Anita",
-    "items": "150 kg Sugar",
-    "amount": 150,
-    "type": "credit",
-    "language": "English",
-    "timestamp": "2026-11-29T17:31:46.218Z",
-    "status": "pending"
-  },
-  {
-    "id": "tx-1795973463872",
-    "customer": "Suresh",
-    "items": "Grocery Supplies",
-    "amount": 200,
-    "type": "credit",
-    "language": "Hindi",
-    "timestamp": "2026-11-29T17:31:03.875Z",
-    "status": "pending"
-  },
-  {
     "id": "tx-1",
     "customer": "Ramesh Kumar",
     "items": "2 packets Nandini Milk, 1 kg Sugar",
     "amount": 92,
     "type": "credit",
     "language": "Kannada",
-    "timestamp": "2026-11-29T15:15:42.429Z",
+    "timestamp": "2026-11-29T10:30:00.000Z",
     "status": "pending"
   },
   {
     "id": "tx-2",
-    "customer": "Suresh Gowda",
-    "items": "5 kg Sona Masoori Rice, 1L Sunflower Oil",
-    "amount": 380,
+    "customer": "Ramesh Kumar",
+    "items": "1 kg Toor Dal, 500g Tea Powder",
+    "amount": 160,
     "type": "credit",
     "language": "Kannada",
-    "timestamp": "2026-11-29T12:15:42.430Z",
+    "timestamp": "2026-11-28T16:15:00.000Z",
     "status": "pending"
   },
   {
     "id": "tx-3",
+    "customer": "Ramesh Kumar",
+    "items": "5 kg Sona Masoori Rice",
+    "amount": 275,
+    "type": "credit",
+    "language": "Kannada",
+    "timestamp": "2026-11-27T18:45:00.000Z",
+    "status": "pending"
+  },
+  {
+    "id": "tx-4",
+    "customer": "Suresh Gowda",
+    "items": "1L Sunflower Oil, 2 kg Atta",
+    "amount": 220,
+    "type": "credit",
+    "language": "Kannada",
+    "timestamp": "2026-11-29T11:20:00.000Z",
+    "status": "pending"
+  },
+  {
+    "id": "tx-5",
+    "customer": "Suresh Gowda",
+    "items": "1 kg Sugar, 1 packet Salt",
+    "amount": 65,
+    "type": "credit",
+    "language": "Kannada",
+    "timestamp": "2026-11-28T09:40:00.000Z",
+    "status": "pending"
+  },
+  {
+    "id": "tx-6",
+    "customer": "Anita Desai",
+    "items": "500g Ghee, 2 kg Basmati Rice",
+    "amount": 310,
+    "type": "credit",
+    "language": "Kannada",
+    "timestamp": "2026-11-29T14:10:00.000Z",
+    "status": "pending"
+  },
+  {
+    "id": "tx-7",
     "customer": "Priya Sharma",
     "items": "Atta 5kg, Tur Dal 1kg",
     "amount": 340,
     "type": "paid",
     "language": "Hindi",
-    "timestamp": "2026-11-29T09:15:42.430Z",
+    "timestamp": "2026-11-29T09:10:00.000Z",
     "status": "cleared"
   }
 ]

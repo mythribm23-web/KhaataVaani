@@ -16,13 +16,13 @@
       <div class="brand">
         <div class="brand-icon">🎙️</div>
         <div>
+          <div class="store-badge">🏪 Sri Manjunatha Provision Stores · Hubballi</div>
           <h1 class="brand-title">KhaataVaani <span class="kannada-sub">ಖಾತಾ ವಾಣಿ</span></h1>
-          <p class="brand-tagline">Advanced Multilingual Voice Ledger for Bharat's 15M+ Retailers · Scaler × Wispr Flow</p>
         </div>
       </div>
       <div class="header-actions">
         <div class="lang-selector">
-          <label for="langSelect">🗣️ Language / ಭಾಷೆ:</label>
+          <label for="langSelect">🗣️ Language:</label>
           <select id="langSelect">
             <option value="kn-IN" selected>ಕನ್ನಡ (Kannada)</option>
             <option value="hi-IN">हिन्दी (Hindi)</option>
@@ -44,15 +44,15 @@
   </header>
 
   <main class="main-container">
-    <!-- Quick Stats Cards -->
+    <!-- Top Financial Stats -->
     <section class="stats-grid">
       <div class="stat-card stat-credit">
         <div class="stat-header">
-          <span class="stat-title">Total Pending Udhaar (Credit)</span>
-          <span class="stat-badge">To Collect</span>
+          <span class="stat-title">Total Pending Udhaar (Credit to Collect)</span>
+          <span class="stat-badge">Uncollected</span>
         </div>
         <div class="stat-value" id="totalCredit">₹0</div>
-        <div class="stat-meta" id="pendingCustomersCount">0 customers with balance</div>
+        <div class="stat-meta" id="pendingCustomersCount">0 customers with pending balance</div>
       </div>
 
       <div class="stat-card stat-today">
@@ -61,158 +61,208 @@
           <span class="stat-badge badge-green">Cleared</span>
         </div>
         <div class="stat-value" id="totalCashCollected">₹0</div>
-        <div class="stat-meta" id="clearedTxCount">0 cash transactions</div>
-      </div>
-
-      <div class="stat-card stat-voice">
-        <div class="stat-header">
-          <span class="stat-title">Voice Speed (Hands-Free)</span>
-          <span class="stat-badge badge-blue">Ultra Fast</span>
-        </div>
-        <div class="stat-value">4.2s</div>
-        <div class="stat-meta">Avg entry time (vs 45s manual typing)</div>
+        <div class="stat-meta" id="clearedTxCount">0 cash settled transactions</div>
       </div>
     </section>
 
-    <!-- Main Voice Input Console -->
-    <section class="voice-console">
-      <div class="console-card">
-        <div class="console-header">
-          <h2>Speak to Log Transaction / ಮಾತನಾಡಿ</h2>
-          <p>Click the microphone and speak naturally in your mother tongue.</p>
+    <!-- Navigation Tabs: Voice & Daily Ledger vs All Customer Passbooks -->
+    <div class="view-navigation-tabs">
+      <button class="nav-tab active" id="tabVoiceLedger" onclick="switchView('ledger')">
+        🎙️ Voice & Daily Ledger (ದಿನನಿತ್ಯದ ಲೆಕ್ಕ)
+      </button>
+      <button class="nav-tab" id="tabCustomerDirectory" onclick="switchView('customers')">
+        👥 All Customers & Khata Files (ಗ್ರಾಹಕರ ಖಾತಾ ಫೈಲ್‌ಗಳು)
+      </button>
+    </div>
+
+    <!-- VIEW 1: Voice Console & Daily Ledger -->
+    <div id="viewLedgerContainer">
+      <!-- Main Voice Input Console -->
+      <section class="voice-console">
+        <div class="console-card">
+          <div class="console-header">
+            <h2>Speak to Log Transaction / ಮಾತನಾಡಿ</h2>
+            <p>Click the microphone and speak naturally in your mother tongue.</p>
+          </div>
+
+          <div class="mic-stage">
+            <button id="micBtn" class="mic-button" title="Click to start speaking">
+              <div class="mic-ring"></div>
+              <svg class="mic-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                <line x1="12" y1="19" x2="12" y2="23"></line>
+                <line x1="8" y1="23" x2="16" y2="23"></line>
+              </svg>
+            </button>
+            <div id="micLabel" class="mic-status-text">Click mic & speak (ಮಾತನಾಡಲು ಒತ್ತಿರಿ)</div>
+
+            <!-- Animated Audio Waves -->
+            <div id="audioWave" class="audio-wave hidden">
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+
+          <!-- Live Transcription Display -->
+          <div class="transcript-box">
+            <div class="transcript-label">Transcribed Speech (ಏನು ಕೇಳಿಸಿತು):</div>
+            <div id="transcriptText" class="transcript-content">"Click the microphone to speak, or use sample phrases below..."</div>
+          </div>
+
+          <!-- Discreet Collapsible Demo Drawer (Clean & Unobtrusive) -->
+          <div class="samples-drawer">
+            <button class="drawer-toggle-btn" onclick="toggleDemoDrawer()">
+              💡 Sample Test Phrases (Click to Expand / Collapse) ▼
+            </button>
+            <div id="demoButtonsBox" class="demo-buttons hidden">
+              <button class="demo-btn" onclick="testSample('kannada')">
+                <span class="flag">🇮🇳</span> <strong>Kannada:</strong> "Ramesh avarge 2 packet haalu udhaara baredkolli"
+              </button>
+              <button class="demo-btn" onclick="testSample('hindi')">
+                <span class="flag">🇮🇳</span> <strong>Hindi:</strong> "Suresh ko 200 rupaye ka rashan udhaar likho"
+              </button>
+              <button class="demo-btn" onclick="testSample('telugu')">
+                <span class="flag">🇮🇳</span> <strong>Telugu:</strong> "Suresh ki 150 rupayala udharu rayandi"
+              </button>
+              <button class="demo-btn" onclick="testSample('english')">
+                <span class="flag">🇮🇳</span> <strong>English:</strong> "Record 150 rupees credit for Anita for 1kg sugar"
+              </button>
+            </div>
+          </div>
+
+          <!-- Confirmation Card (Appears when parsed) -->
+          <div id="parsedModal" class="parsed-modal hidden">
+            <div class="parsed-card">
+              <div class="parsed-header">
+                <span class="parsed-title">Verify & Confirm / ದೃಢೀಕರಿಸಿ</span>
+                <span id="parsedTypeBadge" class="badge-pill">Credit (Udhaar)</span>
+              </div>
+              <div class="parsed-body">
+                <div class="parsed-row">
+                  <span class="parsed-lbl">Customer:</span>
+                  <span id="parsedCustomer" class="parsed-val">-</span>
+                </div>
+                <div class="parsed-row">
+                  <span class="parsed-lbl">Items / Description:</span>
+                  <span id="parsedItems" class="parsed-val">-</span>
+                </div>
+                <div class="parsed-row">
+                  <span class="parsed-lbl">Calculated Amount:</span>
+                  <span id="parsedAmount" class="parsed-val-amount">₹0</span>
+                </div>
+              </div>
+              <div class="parsed-actions">
+                <button id="confirmBtn" class="btn btn-confirm">
+                  ✓ Confirm (ಸರಿ ಇದೆ / Haudu)
+                </button>
+                <button id="cancelBtn" class="btn btn-cancel">
+                  ✗ Cancel (ಬೇಡ)
+                </button>
+              </div>
+              <div id="ttsNotice" class="tts-notice">🔊 Voice Confirmation: Speaking back in regional dialect...</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Ledger Table & Search -->
+      <section class="ledger-section">
+        <div class="ledger-header">
+          <div>
+            <h2>Daily Ledger / ದಿನನಿತ್ಯದ ಲೆಕ್ಕ ಪುಸ್ತಕ</h2>
+            <p>Chronological stream of all daily purchases across all customers</p>
+          </div>
+          <div class="ledger-controls">
+            <button id="exportCsvBtn" class="btn-secondary" title="Download Excel/CSV Report">
+              📥 Export CSV
+            </button>
+            <input type="text" id="searchInput" placeholder="Search customer or item..." class="search-box">
+            <div class="filter-tabs">
+              <button class="filter-btn active" data-filter="all">All</button>
+              <button class="filter-btn" data-filter="credit">Udhaar (Credit)</button>
+              <button class="filter-btn" data-filter="paid">Paid (Cash/UPI)</button>
+            </div>
+          </div>
         </div>
 
-        <div class="mic-stage">
-          <button id="micBtn" class="mic-button" title="Click to start speaking">
-            <div class="mic-ring"></div>
-            <svg class="mic-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
-              <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
-              <line x1="12" y1="19" x2="12" y2="23"></line>
-              <line x1="8" y1="23" x2="16" y2="23"></line>
-            </svg>
+        <div class="table-card">
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th>Date & Time</th>
+                <th>Customer Name</th>
+                <th>Items & Details</th>
+                <th>Type</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Settle Debt</th>
+                <th>WhatsApp</th>
+                <th>Delete</th>
+              </tr>
+            </thead>
+            <tbody id="transactionsBody">
+              <!-- Populated dynamically via app.js -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- VIEW 2: All Customers Directory & Khata Passbooks (Separate Tab) -->
+    <div id="viewCustomersContainer" class="hidden">
+      <section class="customer-directory-section">
+        <div class="directory-header">
+          <div>
+            <h2>All Customer Khata Files (ಗ್ರಾಹಕರ ಖಾತಾ ಫೈಲ್‌ಗಳು)</h2>
+            <p>Every customer has their own dedicated file. Click to view their complete date-by-date passbook.</p>
+          </div>
+          <div class="directory-search">
+            <input type="text" id="custSearchInput" placeholder="Filter customer name..." class="search-box">
+          </div>
+        </div>
+
+        <div class="customer-cards-grid" id="customerBalancesGrid">
+          <!-- Injected dynamically via app.js -->
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Formal Customer Khata Passbook Modal (Date-Grouped Statement) -->
+  <div id="customerStatementModal" class="modal-overlay hidden">
+    <div class="modal-window">
+      <div class="modal-header">
+        <div>
+          <div class="modal-badge">📖 OFFICIAL KHATA PASSBOOK</div>
+          <h2 id="modalCustName">Customer Account</h2>
+          <div class="modal-sub">Account ID: KH-2026 · Sri Manjunatha Provision Stores</div>
+        </div>
+        <button class="close-modal-btn" onclick="closeCustomerModal()">✕</button>
+      </div>
+
+      <div class="modal-summary-box">
+        <div>
+          <span class="modal-stat-lbl">Total Net Pending Udhaar (ಒಟ್ಟು ಬಾಕಿ):</span>
+          <div class="modal-stat-val" id="modalCustBalance">₹0</div>
+        </div>
+        <div class="modal-actions-top">
+          <button class="btn-copy" onclick="copyCustomerStatement()">
+            📋 Copy Statement
           </button>
-          <div id="micLabel" class="mic-status-text">Click mic & speak (ಮಾತನಾಡಲು ಒತ್ತಿರಿ)</div>
-
-          <!-- Animated Audio Waves -->
-          <div id="audioWave" class="audio-wave hidden">
-            <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
-          </div>
-        </div>
-
-        <!-- Live Transcription Display -->
-        <div class="transcript-box">
-          <div class="transcript-label">Transcribed Speech (ಏನು ಕೇಳಿಸಿತು):</div>
-          <div id="transcriptText" class="transcript-content">"Press the mic button or click a demo sample below..."</div>
-        </div>
-
-        <!-- Demo Voice Presets for Quick Testing by Judges -->
-        <div class="demo-samples">
-          <span class="demo-title">Quick Demo Samples (Judges Click to Test):</span>
-          <div class="demo-buttons">
-            <button class="demo-btn" onclick="testSample('kannada')">
-              <span class="flag">🇮🇳</span> <strong>Kannada:</strong> "Ramesh avarge 2 packet haalu udhaara baredkolli"
-            </button>
-            <button class="demo-btn" onclick="testSample('hindi')">
-              <span class="flag">🇮🇳</span> <strong>Hindi:</strong> "Suresh ko 200 rupaye ka rashan udhaar likho"
-            </button>
-            <button class="demo-btn" onclick="testSample('telugu')">
-              <span class="flag">🇮🇳</span> <strong>Telugu:</strong> "Suresh ki 150 rupayala udharu rayandi"
-            </button>
-            <button class="demo-btn" onclick="testSample('english')">
-              <span class="flag">🇮🇳</span> <strong>English:</strong> "Record 150 rupees credit for Anita for 1kg sugar"
-            </button>
-          </div>
-        </div>
-
-        <!-- Confirmation Card (Appears when parsed) -->
-        <div id="parsedModal" class="parsed-modal hidden">
-          <div class="parsed-card">
-            <div class="parsed-header">
-              <span class="parsed-title">Verify & Confirm / ದೃಢೀಕರಿಸಿ</span>
-              <span id="parsedTypeBadge" class="badge-pill">Credit (Udhaar)</span>
-            </div>
-            <div class="parsed-body">
-              <div class="parsed-row">
-                <span class="parsed-lbl">Customer:</span>
-                <span id="parsedCustomer" class="parsed-val">-</span>
-              </div>
-              <div class="parsed-row">
-                <span class="parsed-lbl">Items / Description:</span>
-                <span id="parsedItems" class="parsed-val">-</span>
-              </div>
-              <div class="parsed-row">
-                <span class="parsed-lbl">Calculated Amount:</span>
-                <span id="parsedAmount" class="parsed-val-amount">₹0</span>
-              </div>
-            </div>
-            <div class="parsed-actions">
-              <button id="confirmBtn" class="btn btn-confirm">
-                ✓ Confirm (ಸರಿ ಇದೆ / Haudu)
-              </button>
-              <button id="cancelBtn" class="btn btn-cancel">
-                ✗ Cancel (ಬೇಡ)
-              </button>
-            </div>
-            <div id="ttsNotice" class="tts-notice">🔊 Voice Confirmation: Speaking back in regional dialect...</div>
-          </div>
+          <a id="modalWaBtn" href="#" target="_blank" class="wa-btn">
+            📱 Send on WhatsApp
+          </a>
         </div>
       </div>
-    </section>
 
-    <!-- Customer Khata Balances Section -->
-    <section class="customer-cards-section">
-      <div class="section-title-row">
-        <h3>👥 Customer Credit Balances (ಯಾರ್ಯಾರಿಗೆ ಎಷ್ಟು ಬಾಕಿ)</h3>
-        <span class="badge-pill" id="totalActiveCustomers">3 Customers</span>
-      </div>
-      <div class="customer-cards-grid" id="customerBalancesGrid">
+      <div id="copyAlertToast" class="toast-alert hidden">✓ Statement copied to clipboard!</div>
+
+      <!-- Formal Date-Grouped Ledger Table -->
+      <div class="statement-dates-container" id="modalDateGroupedContainer">
         <!-- Injected dynamically via app.js -->
       </div>
-    </section>
-
-    <!-- Ledger Table & Search -->
-    <section class="ledger-section">
-      <div class="ledger-header">
-        <div>
-          <h2>Daily Ledger & Customer Khata / ದಿನನಿತ್ಯದ ಲೆಕ್ಕ ಪುಸ್ತಕ</h2>
-          <p>Real-time records with exact Date, Time, Status, and Voice Receipts</p>
-        </div>
-        <div class="ledger-controls">
-          <button id="exportCsvBtn" class="btn-secondary" title="Download Excel/CSV Report">
-            📥 Export CSV
-          </button>
-          <input type="text" id="searchInput" placeholder="Search customer or item..." class="search-box">
-          <div class="filter-tabs">
-            <button class="filter-btn active" data-filter="all">All</button>
-            <button class="filter-btn" data-filter="credit">Udhaar (Credit)</button>
-            <button class="filter-btn" data-filter="paid">Paid (Cash/UPI)</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="table-card">
-        <table class="ledger-table">
-          <thead>
-            <tr>
-              <th>Date & Time</th>
-              <th>Customer Name</th>
-              <th>Items & Details</th>
-              <th>Type</th>
-              <th>Amount</th>
-              <th>Status</th>
-              <th>Settle Debt</th>
-              <th>WhatsApp Voice Note</th>
-              <th>Delete</th>
-            </tr>
-          </thead>
-          <tbody id="transactionsBody">
-            <!-- Populated dynamically via app.js -->
-          </tbody>
-        </table>
-      </div>
-    </section>
-  </main>
+    </div>
+  </div>
 
   <footer class="app-footer">
     <p>KhaataVaani · Built for Bharat's 15M+ Kiranas & Local Merchants · Scaler × Wispr Flow Hackathon 2026</p>

@@ -1,19 +1,11 @@
 // KhaataVaani - Advanced Client-Side Voice Engine & Ledger Logic
-// Supports 9 Indian Languages + Date/Time + Settle Debt + CSV Export + Auto-Mic Permission Helper
+// Supports 9 Indian Languages + Date/Time + Settle Debt + CSV Export + Dedicated Customer Statement (Date Grouped)
 
 let transactions = [];
 let currentParsedTx = null;
 let recognition = null;
 let isListening = false;
-
-// Standard Kirana price book for automatic estimation if amount not spoken
-const priceBook = {
-  'haalu': 24, 'milk': 28, 'doodh': 30, 'paalu': 26, 'nandini': 24,
-  'sakkare': 44, 'sugar': 45, 'cheeni': 42, 'panchadara': 44,
-  'akki': 55, 'rice': 55, 'chawal': 60, 'biyyam': 56,
-  'dal': 120, 'bele': 120, 'toor dal': 140, 'pappu': 125,
-  'enne': 130, 'oil': 140, 'tel': 135, 'nune': 135
-};
+let currentModalStatementText = '';
 
 document.addEventListener('DOMContentLoaded', () => {
   checkProtocol();
@@ -35,6 +27,32 @@ function checkProtocol() {
   }
 }
 
+// Switch between Voice/Ledger view and Customer Directory view
+function switchView(viewName) {
+  const ledgerContainer = document.getElementById('viewLedgerContainer');
+  const customersContainer = document.getElementById('viewCustomersContainer');
+  const tabLedger = document.getElementById('tabVoiceLedger');
+  const tabCustomers = document.getElementById('tabCustomerDirectory');
+
+  if (viewName === 'ledger') {
+    ledgerContainer.classList.remove('hidden');
+    customersContainer.classList.add('hidden');
+    tabLedger.classList.add('active');
+    tabCustomers.classList.remove('active');
+  } else {
+    ledgerContainer.classList.add('hidden');
+    customersContainer.classList.remove('hidden');
+    tabLedger.classList.remove('active');
+    tabCustomers.classList.add('active');
+  }
+}
+
+// Toggle Demo drawer
+function toggleDemoDrawer() {
+  const box = document.getElementById('demoButtonsBox');
+  box.classList.toggle('hidden');
+}
+
 // Setup Speech Recognition
 function setupSpeechRecognition() {
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -42,13 +60,12 @@ function setupSpeechRecognition() {
 
   if (!SpeechRecognition) {
     statusPill.textContent = 'Voice Demo Mode';
-    console.warn('Web Speech API not supported in this browser. Using Demo Mode.');
     return;
   }
 
   recognition = new SpeechRecognition();
   recognition.continuous = false;
-  recognition.interimResults = true; // Show interim words as you speak!
+  recognition.interimResults = true;
   recognition.maxAlternatives = 1;
 
   recognition.onstart = () => {
@@ -118,9 +135,7 @@ function updateMicUI(listening) {
   }
 }
 
-// Request permission and toggle mic
 async function toggleMic() {
-  // If browser supports getUserMedia, explicitly ask for permission first
   if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
     try {
       await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -143,7 +158,6 @@ async function toggleMic() {
     try {
       recognition.start();
     } catch (e) {
-      console.warn('Recognition start issue, restarting...', e);
       recognition.stop();
       setTimeout(() => recognition.start(), 200);
     }
@@ -159,7 +173,7 @@ function parseIndicSpeech(text, lang) {
 
   const lower = text.toLowerCase();
 
-  // 1. Detect Transaction Type (Credit vs Paid)
+  // 1. Detect Transaction Type
   if (lower.includes('jama') || lower.includes('paid') || lower.includes('kottru') || 
       lower.includes('cash') || lower.includes('iccharu') || lower.includes('settled')) {
     type = 'paid';
@@ -381,7 +395,7 @@ function renderTable() {
             <span class="datetime-time">${timeFormatted}</span>
           </div>
         </td>
-        <td><strong>${escapeHtml(t.customer)}</strong></td>
+        <td><strong style="cursor:pointer; color:#059669;" onclick="openCustomerKhataModal('${escapeHtml(t.customer)}')">${escapeHtml(t.customer)}</strong></td>
         <td>${escapeHtml(t.items)}</td>
         <td><span class="${isCredit ? 'tag-credit' : 'tag-paid'}">${isCredit ? 'Udhaar' : 'Cash/Paid'}</span></td>
         <td><strong style="font-size:16px;">₹${t.amount}</strong></td>
@@ -390,7 +404,7 @@ function renderTable() {
           ${isCredit ? `<button class="settle-btn" onclick="settleDebt('${t.id}')">✓ Mark Paid</button>` : `<span style="color:#059669; font-size:12px; font-weight:700;">✓ Settled</span>`}
         </td>
         <td>
-          <a href="https://wa.me/?text=${waText}" target="_blank" class="wa-btn" title="Send WhatsApp Udhaar Reminder">
+          <a href="https://api.whatsapp.com/send?text=${waText}" target="_blank" class="wa-btn" title="Send WhatsApp Udhaar Reminder">
             📱 WhatsApp
           </a>
         </td>
@@ -402,12 +416,19 @@ function renderTable() {
   }).join('');
 }
 
+// Render Customer Balance Directory (Lists ALL Customers with Date/Balance Info)
 function renderCustomerBalanceCards() {
   const grid = document.getElementById('customerBalancesGrid');
+  const custSearch = (document.getElementById('custSearchInput') ? document.getElementById('custSearchInput').value : '').toLowerCase();
   const balances = {};
+  const customerCounts = {};
 
   transactions.forEach(t => {
-    if (!balances[t.customer]) balances[t.customer] = 0;
+    if (!balances[t.customer]) {
+      balances[t.customer] = 0;
+      customerCounts[t.customer] = 0;
+    }
+    customerCounts[t.customer]++;
     if (t.type === 'credit') {
       balances[t.customer] += Number(t.amount);
     } else {
@@ -415,29 +436,132 @@ function renderCustomerBalanceCards() {
     }
   });
 
-  const activeNames = Object.keys(balances);
-  document.getElementById('totalActiveCustomers').textContent = `${activeNames.length} Active Customers`;
+  let activeNames = Object.keys(balances);
+  if (custSearch) {
+    activeNames = activeNames.filter(name => name.toLowerCase().includes(custSearch));
+  }
 
   if (activeNames.length === 0) {
-    grid.innerHTML = `<div style="color:#94a3b8; font-size:13px;">No active customer balances.</div>`;
+    grid.innerHTML = `<div style="color:#94a3b8; font-size:14px; padding:20px;">No matching customer files found. Speak into mic to add new customer records!</div>`;
     return;
   }
 
   grid.innerHTML = activeNames.map(name => {
     const net = balances[name];
     const isPending = net > 0;
+    const count = customerCounts[name];
     return `
-      <div class="customer-balance-card" style="border-left-color: ${isPending ? '#dc2626' : '#059669'}">
+      <div class="customer-balance-card" onclick="openCustomerKhataModal('${escapeHtml(name)}')" style="border-left-color: ${isPending ? '#dc2626' : '#059669'}">
         <div>
-          <div class="cust-name">${escapeHtml(name)}</div>
-          <div style="font-size:11px; color:#64748b;">${isPending ? 'Udhaar Balance' : 'Cleared'}</div>
+          <div class="cust-name">👤 ${escapeHtml(name)}</div>
+          <div style="font-size:12px; color:#64748b; margin-top:2px;">
+            ${count} visits recorded across dates
+          </div>
+          <div class="cust-passbook-hint">📖 Click to open Date-by-Date Khata File ➔</div>
         </div>
-        <div class="cust-amt" style="color: ${isPending ? '#dc2626' : '#059669'}">
-          ${isPending ? `₹${net}` : '₹0'}
+        <div style="text-align:right;">
+          <div class="cust-amt" style="color: ${isPending ? '#dc2626' : '#059669'}">
+            ${isPending ? `₹${net}` : '₹0'}
+          </div>
+          <span class="badge-pill ${isPending ? '' : 'badge-green'}" style="font-size:10px;">
+            ${isPending ? 'Udhaar Due' : 'All Clear'}
+          </span>
         </div>
       </div>
     `;
   }).join('');
+}
+
+// Open Dedicated Customer Statement Modal Grouped by Date
+function openCustomerKhataModal(customerName) {
+  const custTx = transactions.filter(t => t.customer.toLowerCase() === customerName.toLowerCase());
+  if (custTx.length === 0) return;
+
+  document.getElementById('modalCustName').textContent = customerName;
+
+  // Calculate Net Pending Udhaar
+  const netBalance = custTx.reduce((sum, t) => {
+    return t.type === 'credit' ? sum + Number(t.amount) : sum - Number(t.amount);
+  }, 0);
+
+  const balEl = document.getElementById('modalCustBalance');
+  balEl.textContent = `₹${Math.max(0, netBalance)}`;
+  balEl.style.color = netBalance > 0 ? '#dc2626' : '#059669';
+
+  // Group transactions by date
+  const groupedByDate = {};
+  custTx.forEach(t => {
+    const d = new Date(t.timestamp).toLocaleDateString('en-IN', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric'
+    });
+    if (!groupedByDate[d]) groupedByDate[d] = [];
+    groupedByDate[d].push(t);
+  });
+
+  const container = document.getElementById('modalDateGroupedContainer');
+  let waSummaryText = `Namaskara ${customerName} avare,\nHere is your official dated Khata statement from Sri Manjunatha Provision Stores:\n`;
+
+  container.innerHTML = Object.keys(groupedByDate).map(dateKey => {
+    const dayTxs = groupedByDate[dateKey];
+    const dayTotal = dayTxs
+      .filter(t => t.type === 'credit')
+      .reduce((sum, t) => sum + Number(t.amount), 0);
+
+    waSummaryText += `\n📅 *Date: ${dateKey}*:\n`;
+    dayTxs.forEach(t => {
+      waSummaryText += `  • ${t.items}: ₹${t.amount} [${t.type === 'credit' ? 'Udhaar' : 'Paid'}]\n`;
+    });
+
+    return `
+      <div class="statement-date-group">
+        <div class="statement-date-heading">
+          <span>📅 Date: ${dateKey}</span>
+          <span style="color:#059669;">Daily Udhaar: ₹${dayTotal}</span>
+        </div>
+        ${dayTxs.map(t => {
+          const time = new Date(t.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          const isCredit = t.type === 'credit';
+          return `
+            <div class="statement-item-row">
+              <div class="statement-item-info">
+                <span class="statement-item-name">${escapeHtml(t.items)}</span>
+                <span class="statement-item-time">Logged at ${time} · ${t.language}</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:12px;">
+                <span class="${isCredit ? 'tag-credit' : 'tag-paid'}">${isCredit ? 'Udhaar' : 'Paid'}</span>
+                <strong style="font-size:15px;">₹${t.amount}</strong>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }).join('');
+
+  waSummaryText += `\n━━━━━━━━━━━━━━━━━━━━\n*Total Pending Balance: ₹${Math.max(0, netBalance)}*.\nPlease pay when convenient. Thank you!`;
+  currentModalStatementText = waSummaryText;
+
+  // Set WhatsApp button link
+  document.getElementById('modalWaBtn').href = `https://api.whatsapp.com/send?text=${encodeURIComponent(waSummaryText)}`;
+
+  document.getElementById('customerStatementModal').classList.remove('hidden');
+}
+
+function copyCustomerStatement() {
+  if (!currentModalStatementText) return;
+  navigator.clipboard.writeText(currentModalStatementText).then(() => {
+    const toast = document.getElementById('copyAlertToast');
+    toast.classList.remove('hidden');
+    setTimeout(() => toast.classList.add('hidden'), 3000);
+  }).catch(() => {
+    alert('Statement copied to clipboard!');
+  });
+}
+
+function closeCustomerModal() {
+  document.getElementById('customerStatementModal').classList.add('hidden');
 }
 
 async function settleDebt(id) {
@@ -482,9 +606,9 @@ function updateDashboardStats() {
   const clearedTxCount = transactions.filter(t => t.type === 'paid').length;
 
   document.getElementById('totalCredit').textContent = `₹${totalCredit.toLocaleString('en-IN')}`;
-  document.getElementById('pendingCustomersCount').textContent = `${pendingCustomers} customers with balance`;
+  document.getElementById('pendingCustomersCount').textContent = `${pendingCustomers} customers with pending balance`;
   document.getElementById('totalCashCollected').textContent = `₹${totalCash.toLocaleString('en-IN')}`;
-  document.getElementById('clearedTxCount').textContent = `${clearedTxCount} cleared entries`;
+  document.getElementById('clearedTxCount').textContent = `${clearedTxCount} cash settled transactions`;
 }
 
 async function deleteTransaction(id) {
@@ -537,6 +661,11 @@ function setupEventListeners() {
   document.getElementById('exportCsvBtn').addEventListener('click', exportLedgerToCsv);
 
   document.getElementById('searchInput').addEventListener('input', renderTable);
+
+  const custSearch = document.getElementById('custSearchInput');
+  if (custSearch) {
+    custSearch.addEventListener('input', renderCustomerBalanceCards);
+  }
 
   document.querySelectorAll('.filter-btn').forEach(btn => {
     btn.addEventListener('click', (e) => {

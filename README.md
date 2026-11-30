@@ -4,7 +4,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](LICENSE)
 [![Docker](https://img.shields.io/badge/Docker-Ready-blue.svg)](docker-compose.yml)
-[![Node.js](https://img.shields.io/badge/Node.js-Built--in%20Modules-green.svg)](server.js)
+[![Node.js](https://img.shields.io/badge/Node.js-Native%20Modules-green.svg)](server.js)
 
 ---
 
@@ -20,16 +20,19 @@ Across India, over 15 million neighborhood Kirana stores, vegetable vendors, and
 **KhaataVaani** is a zero-friction, hands-free voice ledger that transforms natural spoken sentences into structured business accounting records in under 5 seconds.
 
 ### 🌟 Key Features
-1. **Multilingual Speech Input (Web Speech API):** Supports Kannada (`kn-IN`), Hindi (`hi-IN`), and Indian English (`en-IN`).
+1. **Multilingual Speech Input (Web Speech API):** Supports 9 major Indian languages: Kannada (`kn-IN`), Hindi (`hi-IN`), Telugu (`te-IN`), Tamil (`ta-IN`), Malayalam (`ml-IN`), Marathi (`mr-IN`), Bengali (`bn-IN`), Gujarati (`gu-IN`), and Indian English (`en-IN`).
 2. **Intelligent Indic Entity Extraction:** Automatically extracts:
    - **Customer Name** (e.g., *"Ramesh avarge"* ➔ `Ramesh Kumar`)
    - **Item Breakdown** (e.g., *"2 packet haalu"* ➔ `2 packet Milk`)
    - **Monetary Value** (Spoken amount or auto-calculated via built-in Kirana price book)
    - **Transaction Type** (*Udhaar / Credit* vs *Paid / Cash*)
 3. **Voice Confirmation (TTS Feedback Loop):** Speaks back an audio confirmation in the customer's language (*"Ramesh avara khaatege ₹92 udhaara serisalaagide. Sari ideya?"*) to eliminate speech recognition errors.
-4. **Live Real-time Ledger:** Dynamic table with search, balance tracking, and instant updates.
-5. **WhatsApp Udhaar Reminder:** 1-click trigger to send formatted credit reminder receipts to customers.
-6. **Zero-Key Fallback:** Starts and runs 100% out-of-the-box without requiring any external paid API keys.
+4. **Dedicated Customer Khata Passbooks (Date-Grouped):**
+   - Click on any customer (e.g. Ramesh Kumar) to open their dedicated Khata file.
+   - Shows all visits grouped chronologically by date (Day 1, Day 2, Day 3) with daily subtotals and cumulative net balance.
+   - 1-click **Copy Statement** and **Send on WhatsApp** buttons.
+5. **Real-time Ledger & Management:** Search, filter by credit/paid, mark debts as settled with 1-click, and export complete reports to CSV/Excel.
+6. **Zero-Key Fallback & Dockerized:** Starts with `docker compose up` and runs 100% out-of-the-box without requiring any external paid API keys.
 
 ---
 
@@ -57,12 +60,14 @@ Open your browser and navigate to:
 ## 🎯 How to Test the Voice Interaction
 
 1. Open **`http://localhost:3000`** in Google Chrome or Microsoft Edge.
-2. Select your language from the top dropdown: **Kannada**, **Hindi**, or **English**.
+2. Select your language from the top dropdown (e.g., **Kannada**, **Hindi**, or **English**).
 3. Click the big green **Microphone** button and speak naturally:
    - *Kannada:* `"Ramesh avarge 2 packet haalu udhaara baredkolli"`
    - *Hindi:* `"Suresh ko 200 rupaye ka rashan udhaar likho"`
+   - *Telugu:* `"Suresh ki 150 rupayala udharu rayandi"`
    - *English:* `"Record 150 rupees credit for Anita"`
-4. **Quick Demo Mode:** If you do not have a microphone connected, simply click any of the **3 Quick Demo Sample buttons** on the dashboard to test the complete voice parsing and ledger flow instantly!
+4. **Quick Demo Drawer:** Click *"💡 Sample Test Phrases"* to test the complete voice parsing and ledger flow instantly without speaking!
+5. **Customer Passbooks:** Click the *"👥 All Customers & Khata Files"* tab, click on **Ramesh Kumar**, and view his complete date-by-date purchase statement!
 
 ---
 
@@ -72,7 +77,7 @@ Open your browser and navigate to:
 [Voice Input] (Mic)
      │
      ▼
-[Web Speech API] (Browser Native Indic ASR)
+[Web Speech API] (Browser Native Indic ASR in 9 Languages)
      │
      ▼
 [Indic Entity Extractor] (Regex & Semantic Grammar Parser)
@@ -80,16 +85,16 @@ Open your browser and navigate to:
      ├── Extracted Entities (Customer, Items, Amount, Type)
      │
      ▼
-[Spoken Audio Feedback] (SpeechSynthesis TTS in Kannada/Hindi)
+[Spoken Audio Feedback] (SpeechSynthesis TTS in Kannada/Hindi/Telugu)
      │
      ▼
 [Persistent Storage] (REST API ➔ transactions.json)
      │
      ▼
-[Live UI Dashboard] (Real-time Metric Cards & Ledger Table)
+[Live UI Dashboard] (Ledger Table + Date-Grouped Customer Passbooks + CSV Export)
 ```
 
-- **Frontend:** Vanilla HTML5, Modern CSS3 (CSS Grid & Flexbox), Native Web Speech API & SpeechSynthesis.
+- **Frontend:** Vanilla HTML5, Modern CSS3, Native Web Speech API & SpeechSynthesis.
 - **Backend:** Native Node.js `http` and `fs` server.
 - **Containerization:** Docker & Docker Compose.
 
