@@ -686,3 +686,205 @@ function escapeHtml(str) {
     '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
   }[tag] || tag));
 }
+
+// ==========================================
+// AUTOMATED DEMO & 1-CLICK VIDEO RECORDER
+// ==========================================
+
+let isDemoRunning = false;
+let demoMediaRecorder = null;
+let demoRecordedChunks = [];
+
+function showDemoBanner(text) {
+  let banner = document.getElementById('demoBannerOverlay');
+  if (!banner) {
+    banner = document.createElement('div');
+    banner.id = 'demoBannerOverlay';
+    banner.className = 'demo-banner-overlay';
+    document.body.appendChild(banner);
+  }
+  banner.innerHTML = `<span>🎬 <strong>Demo Walkthrough:</strong> ${text}</span>`;
+  banner.style.display = 'flex';
+}
+
+function hideDemoBanner() {
+  const banner = document.getElementById('demoBannerOverlay');
+  if (banner) banner.style.display = 'none';
+}
+
+function demoSleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+async function startAutoDemo() {
+  if (isDemoRunning) return;
+  isDemoRunning = true;
+  const autoBtn = document.getElementById('autoDemoBtn');
+  if (autoBtn) autoBtn.disabled = true;
+
+  try {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    showDemoBanner('Welcome to KhaataVaani — Voice-First Ledger for Bharat Kirana Stores');
+    await demoSleep(3200);
+
+    // 1. Regional Kannada selection
+    showDemoBanner('Step 1: Selecting Regional Language (Kannada)...');
+    const langSelect = document.getElementById('langSelect');
+    if (langSelect) {
+      langSelect.value = 'kn-IN';
+      currentLanguage = 'kn-IN';
+      updateVoiceStatus();
+    }
+    await demoSleep(2000);
+
+    // 2. Simulate speech input
+    showDemoBanner('Step 2: Shopkeeper speaks Kannada: "Ramesh avarge 2 packet haalu udhaara baredkolli"');
+    const micBtn = document.getElementById('micBtn');
+    const audioWave = document.getElementById('audioWave');
+    if (micBtn) micBtn.classList.add('recording');
+    if (audioWave) audioWave.classList.remove('hidden');
+
+    const transcriptText = document.getElementById('transcriptText');
+    if (transcriptText) transcriptText.innerHTML = '<em>"Ramesh avarge 2 packet haalu udhaara baredkolli"</em>';
+    await demoSleep(2500);
+
+    if (micBtn) micBtn.classList.remove('recording');
+    if (audioWave) audioWave.classList.add('hidden');
+
+    // 3. Indic Grammar Parsing & Audio Confirmation
+    showDemoBanner('Step 3: Indic NLP extracts Customer: Ramesh Kumar, 2 packet Milk (₹48), Udhaar Credit');
+    testSample('kannada');
+    await demoSleep(3500);
+
+    // 4. Shopkeeper confirms
+    showDemoBanner('Step 4: Confirming transaction & writing to local ledger database...');
+    await confirmCurrentTransaction();
+    await demoSleep(2000);
+
+    // 5. Scroll to table
+    showDemoBanner('Step 5: Ledger table updated instantly with date, time, customer and status');
+    const tableSection = document.querySelector('.table-section');
+    if (tableSection) tableSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    await demoSleep(3200);
+
+    // 6. Open Customer Passbook
+    showDemoBanner('Step 6: Opening Date-Grouped Customer Khata Passbook for Ramesh Kumar...');
+    openCustomerModal('Ramesh Kumar');
+    await demoSleep(4000);
+
+    // 7. Highlight WhatsApp reminder
+    showDemoBanner('Step 7: Generating one-click regional WhatsApp payment reminder for credit recovery');
+    const waBtn = document.getElementById('copyWaBtn');
+    if (waBtn) {
+      waBtn.style.transform = 'scale(1.08)';
+      await demoSleep(1200);
+      waBtn.style.transform = 'scale(1)';
+    }
+    await demoSleep(2500);
+
+    closeCustomerModal();
+    await demoSleep(1200);
+
+    // 8. Hindi Multi-Lingual Test
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    showDemoBanner('Step 8: Testing Multi-Lingual Hindi Voice Input: "Suresh ko 200 rupaye ka rashan udhaar likho"');
+    if (langSelect) {
+      langSelect.value = 'hi-IN';
+      currentLanguage = 'hi-IN';
+      updateVoiceStatus();
+    }
+    await demoSleep(2200);
+
+    testSample('hindi');
+    await demoSleep(3500);
+    await confirmCurrentTransaction();
+    await demoSleep(1800);
+
+    showDemoBanner('🎉 Demo Complete! 100% Offline-First, Zero-Secret-Key, Multi-Lingual Bharat Voice Ledger.');
+    await demoSleep(4000);
+    hideDemoBanner();
+
+    if (demoMediaRecorder && demoMediaRecorder.state === 'recording') {
+      demoMediaRecorder.stop();
+    }
+
+  } catch (err) {
+    console.error('Auto demo error:', err);
+    hideDemoBanner();
+  } finally {
+    isDemoRunning = false;
+    if (autoBtn) autoBtn.disabled = false;
+  }
+}
+
+async function startScreenRecording() {
+  const btn = document.getElementById('screenRecordBtn');
+  if (demoMediaRecorder && demoMediaRecorder.state === 'recording') {
+    demoMediaRecorder.stop();
+    return;
+  }
+
+  try {
+    const stream = await navigator.mediaDevices.getDisplayMedia({
+      video: { cursor: "always", displaySurface: "browser" },
+      audio: true
+    });
+
+    demoRecordedChunks = [];
+    let options = { mimeType: 'video/webm;codecs=vp9' };
+    if (!MediaRecorder.isTypeSupported(options.mimeType)) {
+      options = { mimeType: 'video/webm' };
+    }
+
+    demoMediaRecorder = new MediaRecorder(stream, options);
+
+    demoMediaRecorder.ondataavailable = (event) => {
+      if (event.data && event.data.size > 0) {
+        demoRecordedChunks.push(event.data);
+      }
+    };
+
+    demoMediaRecorder.onstop = () => {
+      const blob = new Blob(demoRecordedChunks, { type: 'video/webm' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.style.display = 'none';
+      a.href = url;
+      a.download = `KhaataVaani_Demo_Video_${Date.now()}.webm`;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 2000);
+
+      stream.getTracks().forEach(track => track.stop());
+      if (btn) {
+        btn.innerHTML = '⏺️ Record Demo Video';
+        btn.classList.remove('recording');
+      }
+      alert('🎉 Video recording saved! Check your Downloads folder for KhaataVaani_Demo_Video.webm. You can upload this directly to YouTube as Unlisted!');
+    };
+
+    stream.getVideoTracks()[0].onended = () => {
+      if (demoMediaRecorder && demoMediaRecorder.state === 'recording') {
+        demoMediaRecorder.stop();
+      }
+    };
+
+    demoMediaRecorder.start();
+    if (btn) {
+      btn.innerHTML = '⏹️ Stop & Save Video';
+      btn.classList.add('recording');
+    }
+
+    // Launch the auto demo after 1.5 seconds!
+    setTimeout(() => {
+      startAutoDemo();
+    }, 1500);
+
+  } catch (err) {
+    console.error('Screen recording error:', err);
+    alert('Tip: You can also press Windows Key + Alt + R on your keyboard anytime to record, then click "Play 60s Demo"!');
+  }
+}
