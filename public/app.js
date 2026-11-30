@@ -825,10 +825,12 @@ async function startScreenRecording() {
   }
 
   try {
-    const stream = await navigator.mediaDevices.getDisplayMedia({
-      video: { cursor: "always", displaySurface: "browser" },
-      audio: true
-    });
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+    } catch (e1) {
+      stream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+    }
 
     demoRecordedChunks = [];
     let options = { mimeType: 'video/webm;codecs=vp9' };
